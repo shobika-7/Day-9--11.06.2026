@@ -1,0 +1,191 @@
+<html>
+<head>
+    <title>Coffee Order</title>
+</head>
+
+<style>
+
+    body {
+        font-family: Arial, sans-serif;
+
+        /* LIGHT OVERLAY + IMAGE */
+        background:
+                linear-gradient(rgba(255,255,255,0.25), rgba(255,255,255,0.25)),
+                url("https://images.unsplash.com/photo-1606791405792-1004f1718d0c?w=700&auto=format&fit=crop&q=60");
+
+        background-size: cover;
+        background-position: center;
+        margin: 0;
+    }
+
+    h1{
+        color: #3E2723;
+    }
+
+    form{
+        color: #3E2723;
+
+        font-size: 18px;
+    }
+
+    input{
+        padding: 6px;
+
+        border: 1px solid #8D6E63;
+
+        border-radius: 4px;
+
+        outline: none;
+    }
+
+    button{
+        padding: 8px 12px;
+
+        background-color: #6D4C41;
+
+        color: white;
+
+        border: none;
+
+        border-radius: 4px;
+
+        cursor: pointer;
+    }
+
+    button:hover{
+        background-color: #5D4037;
+    }
+
+    ol{
+        color: #3E2723;
+
+        font-size: 18px;
+    }
+
+    li{
+        margin-top: 8px;
+    }
+    .bold-text {
+        font-weight: bold;
+    }
+
+</style>
+
+<body>
+
+<h1 align="center">
+    ORDER YOUR COFFEE HERE!!
+</h1>
+
+<form align="center" id="coffeeForm">
+
+    <label class="bold-text">Customer Name:</label>
+    <input id="customerName">
+
+    <br><br>
+
+    <label class="bold-text">Coffee Type:</label>
+    <input id="coffeeType">
+
+    <br><br>
+
+    <button type="submit">
+        Order Coffee
+    </button>
+
+</form>
+
+<h1>
+    Orders:
+</h1>
+
+<ol id="orderList"></ol>
+
+</body>
+
+<script>
+
+    // Grab form
+    const form =
+        document.getElementById("coffeeForm");
+
+    // Grab list
+    const list =
+        document.getElementById("orderList");
+
+
+    // Load orders when page opens
+    fetch("http://localhost:8080/coffee")
+
+        .then(res => res.json())
+
+        .then(data =>
+            data.forEach(coffee =>
+                addCoffee(coffee)
+            )
+        );
+
+
+    // Form submit
+    form.addEventListener("submit", e => {
+
+        e.preventDefault();
+
+        const coffee = {
+
+            customerName:
+            document.getElementById(
+                "customerName"
+            ).value,
+
+            coffeeType:
+            document.getElementById(
+                "coffeeType"
+            ).value
+        };
+
+
+        fetch(
+            "http://localhost:8080/coffee",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body:
+                    JSON.stringify(coffee)
+            }
+        )
+
+            .then(res => res.json())
+
+            .then(data => {
+
+                addCoffee(data);
+
+                form.reset();
+            });
+
+    });
+
+
+    // Add coffee to list
+    function addCoffee(coffee){
+
+        const li =
+            document.createElement("li");
+
+        li.textContent =
+            coffee.customerName +
+            " ordered " +
+            coffee.coffeeType;
+
+        list.appendChild(li);
+    }
+
+</script>
+
+</html>
